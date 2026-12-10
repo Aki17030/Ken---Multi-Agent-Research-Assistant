@@ -2,6 +2,8 @@
 
 > **Ken** is a multi-agent research workflow powered by **LangGraph**, **Amazon Bedrock**, **Tavily**, and **FastAPI**. Given a research topic, it generates a panel of specialist analyst personas, pauses for human review or revision, conducts parallel web-grounded interviews, and synthesizes a cited Markdown report.
 
+**Live Demo:** [ken.sahilsagar876.workers.dev](https://ken.sahilsagar876.workers.dev) *(each browser session gets an isolated report archive)*
+
 [![Python](https://img.shields.io/badge/Python-3.12+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![LangGraph](https://img.shields.io/badge/LangGraph-Orchestration-1C3C3C)](https://www.langchain.com/langgraph)
 [![Amazon Bedrock](https://img.shields.io/badge/Amazon%20Bedrock-ChatBedrockConverse-FF9900?logo=amazonaws&logoColor=white)](https://aws.amazon.com/bedrock/)
