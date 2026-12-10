@@ -202,16 +202,32 @@ function showReport(metadata, content) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+const STEP_LABELS = {
+  create_analysts: "Analysts generated",
+  human_feedback: "Awaiting review",
+  "human_feedback (auto-approved)": "Panel auto-approved",
+  conduct_interview: "Interview completed",
+  write_report: "Body drafted",
+  write_introduction: "Introduction drafted",
+  write_conclusion: "Conclusion drafted",
+  finalize_report: "Report finalized",
+};
+
+function formatStepLabel(step) {
+  return STEP_LABELS[step] || step;
+}
+
 function renderRunState(run) {
   progressSection.classList.remove("hidden");
   runTopicLabel.textContent = run.topic;
-  statusBadge.textContent = run.status.replace("_", " ");
+  statusBadge.textContent =
+    run.status === "running" ? "running…" : run.status.replace("_", " ");
 
   stepsTimeline.innerHTML = "";
   for (const item of run.completed_steps || []) {
     const chip = document.createElement("span");
     chip.className = "step-chip";
-    chip.textContent = item.step;
+    chip.textContent = formatStepLabel(item.step);
     stepsTimeline.appendChild(chip);
   }
 
@@ -263,10 +279,13 @@ async function pollRun() {
     const run = await resp.json();
     renderRunState(run);
 
-    if (run.status === "completed" || run.status === "failed" || run.status === "awaiting_approval") {
+    if (run.status === "completed" || run.status === "failed") {
       clearInterval(pollTimer);
       pollTimer = null;
       startBtn.disabled = false;
+    } else if (run.status === "awaiting_approval") {
+      clearInterval(pollTimer);
+      pollTimer = null;
     }
   } catch (err) {
     console.error("Polling error", err);
@@ -295,6 +314,7 @@ async function submitFeedback({ approved, feedback }) {
     }
     const run = await resp.json();
     feedbackInput.value = "";
+    startBtn.disabled = true;
     renderRunState(run);
     startPolling();
   } finally {

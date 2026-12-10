@@ -6,7 +6,8 @@ You are tasked with creating a set of AI analyst personas. Follow these instruct
 {human_analyst_feedback}
 3. Determine the most interesting themes based upon documents and / or feedback above.
 4. Pick the top {max_analysts} themes.
-5. Assign one analyst to each theme."""
+5. Assign one analyst to each theme.
+6. Return EXACTLY {max_analysts} analyst(s) — no more and no fewer."""
 
 question_instructions = """You are an analyst tasked with interviewing an expert to learn about a specific topic. 
 Your goal is boil down to interesting and specific insights related to your topic.

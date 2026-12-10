@@ -2,6 +2,7 @@ from dotenv import load_dotenv
 from langchain.messages import HumanMessage, SystemMessage
 from langchain_core.messages import get_buffer_string
 from langgraph.types import interrupt
+import re
 
 from src.utils.models import get_llm
 from src.utils.objects import Analyst, Perspectives
@@ -39,9 +40,12 @@ def create_analysts(state: GenerateAnalystsState):
         max_analysts=max_analysts,
     )
     analysts = structured_llm.invoke(
-        [SystemMessage(content=system_message), HumanMessage(content="Generate the set of analysts.")]
+        [
+            SystemMessage(content=system_message),
+            HumanMessage(content=f"Generate exactly {max_analysts} analyst(s)."),
+        ]
     )
-    return {"analysts": analysts.analysts}
+    return {"analysts": analysts.analysts[:max_analysts]}
 
 
 def human_feedback(state: GenerateAnalystsState):
@@ -90,7 +94,7 @@ def save_interview(state: InterviewState):
 
 def write_section(state: InterviewState):
     """Write a report section based on the gathered interview context."""
-    context = state["context"]
+    context = "\n\n".join(state["context"])
     analyst = _ensure_analyst(state["analyst"])
 
     system_message = section_writer_instructions.format(focus=analyst.description)
@@ -107,7 +111,7 @@ def generate_answer(state: InterviewState):
     """Answer the analyst's question using retrieved web search context."""
     analyst = _ensure_analyst(state["analyst"])
     messages = state["messages"]
-    context = state["context"]
+    context = "\n\n".join(state["context"])
 
     system_message = answer_instructions.format(goals=analyst.persona, context=context)
     answer = get_llm().invoke([SystemMessage(content=system_message)] + messages)
@@ -166,15 +170,14 @@ def finalize_report(state: ResearchGraphState):
     content = state["content"]
     if content.startswith("## Insights"):
         content = content.removeprefix("## Insights").lstrip()
-    if "## Sources" in content:
-        try:
-            content, sources = content.split("\n## Sources\n", 1)
-        except ValueError:
-            sources = None
+
+    parts = re.split(r"\n+##\s+Sources\s*\n+", content, maxsplit=1)
+    if len(parts) == 2:
+        content, sources = parts[0].rstrip(), parts[1].strip()
     else:
         sources = None
 
     final_report = state["introduction"] + "\n\n---\n\n" + content + "\n\n---\n\n" + state["conclusion"]
-    if sources is not None:
+    if sources:
         final_report += "\n\n## Sources\n" + sources
     return {"final_report": final_report}

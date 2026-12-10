@@ -97,6 +97,14 @@ class KenTests(unittest.TestCase):
         self.assertIsNotNone(src.answering_questions.question_answer_graph)
         self.assertIsNotNone(src.deep_agent.graph)
 
+    def test_create_analysts_caps_to_max_analysts(self):
+        from src.utils.nodes import create_analysts
+
+        fake_llm = _FakeLLM()
+        with patch("src.utils.nodes.get_llm", return_value=fake_llm):
+            result = create_analysts({"topic": "History of dogs", "max_analysts": 1})
+        self.assertEqual(len(result["analysts"]), 1)
+
     def test_cli_missing_env_returns_error(self):
         with patch.dict("os.environ", {}, clear=True), patch("main.load_dotenv"):
             code = ken_main.main(["--topic", "Test topic"])

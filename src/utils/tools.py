@@ -20,13 +20,21 @@ def _run_web_search(state: InterviewState) -> dict:
     """Generate a search query from interview messages and retrieve formatted docs."""
     structured_llm = get_llm().with_structured_output(SearchQuery)
     search_query = structured_llm.invoke([search_instructions_system_message] + state["messages"])
+    query_text = (
+        search_query.search_query.strip()
+        if search_query and search_query.search_query
+        else str(state["messages"][-1].content)[:200]
+    )
 
-    data = get_tavily_search().invoke({"query": search_query.search_query})
+    data = get_tavily_search().invoke({"query": query_text})
     search_docs = data.get("results", data) if isinstance(data, dict) else data
+    if not isinstance(search_docs, list):
+        search_docs = []
 
     formatted_search_docs = "\n\n---\n\n".join(
-        f'<Document href="{doc["url"]}"/>\n{doc["content"]}\n</Document>'
+        f'<Document href="{doc.get("url", "")}"/>\n{doc.get("content", "")}\n</Document>'
         for doc in search_docs
+        if isinstance(doc, dict)
     )
     return {"context": [formatted_search_docs]}
 
