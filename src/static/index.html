@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ken. — Multi-Agent Research</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div id="reading-progress" class="reading-progress hidden" aria-hidden="true">
+    <div id="reading-progress-bar" class="reading-progress-bar"></div>
+  </div>
+
+  <header class="glass-nav">
+    <div class="nav-inner">
+      <a href="#research" id="brand-link" class="brand-wordmark">ken.</a>
+
+      <nav aria-label="Primary navigation" class="nav-links">
+        <a href="#research" id="nav-research" class="nav-link active">Research</a>
+        <a href="#archive" id="nav-archive" class="nav-link">Archive <span id="archive-count" class="nav-count">0</span></a>
+      </nav>
+
+      <div class="nav-right">
+        <span id="env-status" class="font-meta env-pill">connecting…</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-shell hero-ambient-light">
+    <div class="container">
+      <!-- View 1: Research Workspace -->
+      <section id="view-research">
+        <div class="hero-block">
+          <div class="font-meta eyebrow">Multi-Agent Research Instrument</div>
+          <h1 class="font-editorial hero-title">Ask a question.<br /><em>Assemble a panel.</em></h1>
+          <p class="hero-lead">
+            Ken generates specialist analyst personas, conducts parallel web-grounded interviews,
+            and synthesizes cited research reports.
+          </p>
+        </div>
+
+        <form id="research-form" class="glass-panel composer-panel">
+          <div class="composer-field">
+            <div class="composer-label-row">
+              <label for="topic-input" class="font-meta">Research Topic</label>
+              <span id="topic-count" class="font-meta muted">0 / 500</span>
+            </div>
+            <textarea
+              id="topic-input"
+              rows="2"
+              minlength="5"
+              maxlength="500"
+              placeholder="e.g., How autonomous AI agents are changing software engineering teams"
+              required
+            ></textarea>
+          </div>
+
+          <div class="composer-controls">
+            <div class="control-group">
+              <label for="analysts-select" class="font-meta">Analysts</label>
+              <select id="analysts-select" class="font-meta">
+                <option value="1">01 analyst</option>
+                <option value="2">02 analysts</option>
+                <option value="3" selected>03 analysts</option>
+                <option value="4">04 analysts</option>
+                <option value="5">05 analysts</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <label for="turns-select" class="font-meta">Depth</label>
+              <select id="turns-select" class="font-meta">
+                <option value="1">01 turn</option>
+                <option value="2" selected>02 turns</option>
+                <option value="3">03 turns</option>
+              </select>
+            </div>
+
+            <label class="checkbox-control font-meta">
+              <input type="checkbox" id="auto-approve-checkbox" />
+              <span>Auto-approve panel</span>
+            </label>
+
+            <button type="submit" id="start-btn" class="btn-primary-invert font-meta">
+              Begin Research →
+            </button>
+          </div>
+        </form>
+
+        <!-- Run Progress -->
+        <section id="progress-section" class="glass-subtle progress-panel hidden">
+          <div class="panel-header">
+            <div>
+              <div class="font-meta eyebrow">Active Session</div>
+              <div id="run-topic-label" class="font-editorial session-topic"></div>
+            </div>
+            <span id="status-badge" class="status-tag font-meta">queued</span>
+          </div>
+
+          <div id="steps-timeline" class="steps-row"></div>
+          <div id="error-banner" class="error-banner font-meta hidden"></div>
+        </section>
+
+        <!-- Human-in-the-loop Analyst Review -->
+        <section id="approval-section" class="glass-panel approval-panel hidden">
+          <div class="panel-header">
+            <div>
+              <div class="font-meta eyebrow">Editorial Review</div>
+              <h2 class="font-editorial panel-title">Proposed Analyst Panel</h2>
+            </div>
+          </div>
+
+          <div id="analysts-grid" class="analysts-list"></div>
+
+          <div class="approval-footer">
+            <textarea
+              id="feedback-input"
+              rows="2"
+              maxlength="500"
+              placeholder="Optional revision notes (e.g., Replace one analyst with a security & compliance expert)"
+            ></textarea>
+            <div class="approval-buttons">
+              <button type="button" id="revise-btn" class="btn-ghost-theme font-meta">
+                Regenerate Panel
+              </button>
+              <button type="button" id="approve-btn" class="btn-primary-invert font-meta">
+                Approve &amp; Run Interviews →
+              </button>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- View 2: Saved Reports Archive -->
+      <section id="view-archive" class="hidden">
+        <div class="archive-header">
+          <div>
+            <div class="font-meta eyebrow">Repository</div>
+            <h1 class="font-editorial section-heading">Saved Reports</h1>
+          </div>
+          <button id="refresh-reports-btn" type="button" class="btn-ghost-theme font-meta">
+            Refresh
+          </button>
+        </div>
+
+        <div id="reports-list" class="archive-list">
+          <p class="font-meta muted">No saved reports yet.</p>
+        </div>
+      </section>
+
+      <!-- View 3: Report Reader -->
+      <section id="report-section" class="reader-wrap hidden">
+        <div class="reader-toolbar">
+          <button type="button" id="back-to-archive-btn" class="font-meta link-back">
+            ← Back
+          </button>
+
+          <div class="reader-toolbar-right">
+            <div role="group" aria-label="Reading surface" class="surface-toggle">
+              <button type="button" id="surface-paper-btn" class="surface-btn active font-meta">
+                Paper sheet
+              </button>
+              <button type="button" id="surface-dark-btn" class="surface-btn font-meta">
+                Dark sheet
+              </button>
+            </div>
+            <a id="download-md-btn" class="btn-ghost-theme font-meta" href="#" download>
+              Download .md
+            </a>
+          </div>
+        </div>
+
+        <article id="report-sheet" class="paper-surface reading-sheet">
+          <header class="sheet-header">
+            <div id="report-meta" class="font-meta sheet-meta"></div>
+            <h1 id="report-title" class="font-editorial sheet-title">Research Report</h1>
+          </header>
+          <div id="report-body" class="sheet-body"></div>
+        </article>
+      </section>
+    </div>
+  </main>
+
+  <button
+    id="theme-toggle"
+    type="button"
+    class="corner-theme-toggle font-meta"
+    aria-label="Toggle color theme"
+    title="Switch between Obsidian and Paper theme"
+  >
+    <span id="theme-label">Paper</span>
+  </button>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

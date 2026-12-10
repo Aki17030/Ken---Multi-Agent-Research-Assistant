@@ -1,0 +1,23 @@
+[project]
+name = "ken"
+version = "0.1.0"
+description = "Ken — Multi-agent LangGraph research assistant"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "boto3>=1.35.0",
+    "colorama>=0.4.6",
+    "dotenv>=0.9.9",
+    "fastapi>=0.115.0",
+    "langchain>=1.4.0",
+    "langchain-aws>=0.2.0",
+    "langchain-community>=0.4.2",
+    "langchain-tavily>=0.2.18",
+    "langgraph>=1.2.11",
+    "uvicorn[standard]>=0.32.0",
+]
+
+[dependency-groups]
+dev = [
+    "langgraph-cli[inmem]>=0.4.31",
+]

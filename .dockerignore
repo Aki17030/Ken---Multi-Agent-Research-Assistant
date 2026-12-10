@@ -1,0 +1,10 @@
+.venv
+.env
+.data
+.git
+__pycache__
+*.pyc
+tests
+screenshots
+*.md
+!README.md
